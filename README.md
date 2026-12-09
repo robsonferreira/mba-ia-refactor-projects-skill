@@ -1,12 +1,12 @@
 # Refatoração arquitetural com a skill `refactor-arch`
 
-Este repositório acompanha a auditoria de três APIs legadas pelo OpenAI Codex. As fases 1 e 2 produziram um inventário HTTP e um relatório por projeto. A fase 3 começa após a revisão e a aprovação das mudanças propostas.
+A skill `refactor-arch` do OpenAI Codex auditou três APIs legadas. Após a revisão dos relatórios, a fase 3 separou rotas, controllers e modelos, aplicou as mudanças de negócio aprovadas e validou os contratos por HTTP.
 
-Os resultados abaixo usam os fontes da revisão `6d1ce62`. [Enunciado original e critérios de aceite](https://github.com/robsonferreira/mba-ia-refactor-projects-skill/blob/6d1ce6248c3e956801010a89d8bdaab48029bf30/README.md)
+[Enunciado original e critérios de aceite](https://github.com/devfullcycle/mba-ia-refactor-projects-skill#readme)
 
 ## Análise Manual
 
-A numeração das linhas abaixo corresponde à revisão inicial `6d1ce62`. Para consultar o trecho depois da refatoração, use `git show 6d1ce62:caminho/do/arquivo | nl -ba`. Cada caminho na tabela é relativo ao diretório do projeto.
+Os caminhos são relativos ao diretório de cada projeto. Os números de linha indicam onde cada problema foi encontrado antes da refatoração.
 
 | Projeto | Severidade | Arquivo e linhas | Problema e impacto |
 |---|---|---|---|
@@ -71,9 +71,9 @@ No LMS, uma execução identificou os cinco problemas manuais, incluindo os dado
 
 | Projeto | Antes, observado nos fontes | Depois |
 |---|---|---|
-| Loja | `app.py`, `controllers.py`, `models.py` e `database.py`. As rotas administrativas e o diagnóstico acessam SQLite diretamente. | Pendente da fase 3. |
-| LMS | `src/app.js` inicia o servidor. `AppManager.js` concentra esquema, checkout, relatório e rotas. `utils.js` mantém estado de processo. | Pendente da fase 3. |
-| Task Manager | `models/`, `routes/`, `services/` e `utils/`. Os handlers dos blueprints ainda validam, consultam, gravam e montam o JSON. | Pendente da fase 3. |
+| Loja | `app.py`, `controllers.py`, `models.py` e `database.py`. As rotas administrativas e o diagnóstico acessam SQLite diretamente. | `views/routes.py` registra os 19 endpoints. Os controllers em `controllers/` delegam catálogo, usuários, pedidos e relatório de vendas aos módulos de `models/`. A conexão SQLite pertence à requisição. |
+| LMS | `src/app.js` inicia o servidor. `AppManager.js` concentra esquema, checkout, relatório e rotas. `utils.js` mantém estado de processo. | `src/routes/` registra as rotas, `src/controllers/` coordena entrada e resposta e `src/models/` concentra o checkout transacional, senhas e relatório financeiro. |
+| Task Manager | `models/`, `routes/`, `services/` e `utils/`. Os handlers dos blueprints ainda validam, consultam, gravam e montam o JSON. | Os blueprints de tarefas, usuários, categorias e relatórios encaminham para `controllers/`. Os modelos existentes concentram dados e transições, e `models/reports.py` agrega as estatísticas no banco. |
 
 ### Checklist por projeto
 
@@ -87,11 +87,19 @@ No LMS, uma execução identificou os cinco problemas manuais, incluindo os dado
 | 2 · Pelo menos cinco achados, incluindo um CRITICAL ou HIGH | ✓ | ✓ | ✓ |
 | 2 · APIs obsoletas | Sem ocorrência confirmada | Sem ocorrência confirmada | F12 e F13, com ressalva de versão do Python |
 | 2 · Execução encerrou com pedido de confirmação | ✓ | ✓ | ✓ |
-| 3 · Diretórios MVC, Models, Views/Routes e Controllers com responsabilidades separadas | Pendente | Pendente | Pendente |
-| 3 · Configuração extraída, tratamento de erros centralizado e ponto de entrada claro | Pendente | Pendente | Pendente |
-| 3 · Boot real, todos os endpoints funcionando e log pós-refatoração | Pendente | Pendente | Pendente |
+| 3 · Diretórios MVC, Models, Views/Routes e Controllers com responsabilidades separadas | ✓ | ✓ | ✓ |
+| 3 · Configuração extraída, tratamento de erros centralizado e ponto de entrada claro | ✓ | ✓ | ✓ |
+| 3 · Boot real, todos os endpoints funcionando e log pós-refatoração | [19 pares](code-smells-project/validation/phase3.log) | [3 pares](ecommerce-api-legacy/validation/phase3.log) | [22 pares](task-manager-api/validation/phase3.log) |
 
-Os três projetos atingiram os mínimos das fases 1 e 2. Cada um teve a stack confirmada, pelo menos cinco achados e pelo menos um CRITICAL ou HIGH. O aceite da fase 3 segue pendente nos três. A evidência disponível até aqui é a saída da auditoria estática. Os logs de boot e das requisições serão registrados após a refatoração.
+### Regras aplicadas e validação
+
+| Projeto | Regra aprovada | Evidência de comportamento |
+|---|---|---|
+| Loja | A receita e o ticket médio consideram pedidos aprovados, enviados e entregues. Cancelar um pedido pendente ou aprovado repõe o estoque uma vez. | Um pedido de R$ 40 gera receita ao ser aprovado. Após dois pedidos de cancelamento, o faturamento volta a zero e o estoque volta ao saldo original. |
+| LMS | Um checkout recusado é desfeito por inteiro. Somente pagamentos `PAID` compõem a receita e o campo `paid` por aluno. Usuário matriculado tem o histórico preservado. | Os testes conferem os quatro conjuntos de dados após falha na auditoria, verificam o valor zero de um pagamento recusado e esperam HTTP 409 ao excluir um aluno matriculado. |
+| Task Manager | A data de entrada em `done` determina a conclusão semanal. Uma tarefa legada sem essa data continua no total de concluídas. | Os testes conferem o relatório após editar o título de uma tarefa concluída há nove dias e após migrar um registro legado sem data conhecida. |
+
+Os logs por projeto estão no checklist. Uma verificação adicional inicia as aplicações Flask pelo Gunicorn com dois workers e HTTPS e o LMS com `NODE_ENV=production`. Ela usa bancos e credenciais temporários e verifica as respostas de negócio nos próprios servidores. [Log de execução](reports/validation/runtime.log) · [Resultado da validação](reports/validation/90-verdict.txt)
 
 ## Como Executar
 
@@ -113,4 +121,10 @@ codex exec -s read-only -C task-manager-api -o "$PWD/reports/audit-project-3.md"
 5. Revise as mudanças de contrato e confirme explicitamente as correções autorizadas. Para executar a fase 3, abra o Codex no diretório da API e invoque `$refactor-arch` com o relatório correspondente e o escopo aprovado.
 6. Inicie cada aplicação em ambiente isolado com banco descartável. Exercite todos os pares método/rota do inventário e confira status, corpo e efeitos persistidos. Na loja, encadeie criação de pedido, leitura de itens e consulta de estoque. No LMS, encadeie checkout e relatório e verifique a recusa de pagamento. No Task Manager, cubra tarefas, usuários, categorias, login e relatórios. Registre comando de boot, respostas e eventuais falhas por projeto, preencha o checklist da fase 3 e repita a validação após cada correção.
 
-Os projetos documentam seus comandos de inicialização. Execute os dois Flask separadamente quando usarem a mesma porta. O seed do Task Manager apaga dados, portanto use-o apenas no banco descartável de validação. [Loja](code-smells-project/README.md) · [LMS](ecommerce-api-legacy/README.md) · [Task Manager](task-manager-api/README.md)
+Para repetir os testes por projeto, execute `python -m unittest discover -v` na loja, `npm ci && npm run build && npm run lint && npm test` no LMS e `python -m unittest discover -s tests -v` no Task Manager, cada um em seu próprio ambiente. Para repetir a verificação HTTPS, instale também Gunicorn nos dois ambientes Python, disponibilize OpenSSL e, na raiz, execute:
+
+```bash
+python scripts/verify_runtime.py --loja-python code-smells-project/.venv/bin/python --tasks-python task-manager-api/.venv/bin/python
+```
+
+Os projetos documentam seus comandos de inicialização. Execute os dois Flask separadamente quando usarem a mesma porta. O seed do Task Manager recebe o caminho de um banco vazio de demonstração. [Loja](code-smells-project/README.md) · [LMS](ecommerce-api-legacy/README.md) · [Task Manager](task-manager-api/README.md)

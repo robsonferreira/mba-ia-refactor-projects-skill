@@ -1,0 +1,14 @@
+PASS — validação local das três APIs em bancos descartáveis
+
+Loja: compilação Python, Ruff e 11 testes aprovados. Os 19 pares método/rota originais foram exercitados, incluindo a resposta 410 da rota de SQL desativada.
+Evidência: code-smells-project/validation/phase3.log
+
+LMS: instalação pelo lockfile, build, ESLint e 7 testes aprovados. Os 3 pares método/rota originais foram exercitados com o simulador de pagamento.
+Evidência: ecommerce-api-legacy/validation/phase3.log
+
+Task Manager: compilação Python, Ruff e 9 testes aprovados. Os 22 pares método/rota originais foram exercitados, incluindo o relatório semanal após a transição de uma tarefa.
+Evidência: task-manager-api/validation/phase3.log
+
+Os inventários anteriores à refatoração foram comparados aos métodos e caminhos observados nas suítes. Uma verificação adicional iniciou os dois servidores WSGI com HTTPS e dois workers, e o LMS com NODE_ENV=production. O script verificou também os valores retornados e os efeitos das escritas no fluxo seguinte.
+Reprodução: scripts/verify_runtime.py (parâmetros no README)
+Evidência: reports/validation/runtime.log

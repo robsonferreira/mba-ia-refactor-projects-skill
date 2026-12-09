@@ -1,0 +1,27 @@
+Loja | Gunicorn, 2 workers, HTTPS, LOJA_ENV=producao
+GET /health 200
+POST /login 200
+POST /produtos 201
+POST /pedidos 201
+GET /relatorios/vendas 200
+PUT /pedidos/1/status 200
+GET /relatorios/vendas 200
+PUT /pedidos/1/status 200
+PUT /pedidos/1/status 200
+GET /produtos/1 200
+GET /relatorios/vendas 200
+POST /admin/reset-db 404
+LMS | npm start, NODE_ENV=production, SQLite em memória
+GET /api/admin/financial-report 401
+POST /api/checkout 200
+GET /api/admin/financial-report 200
+DELETE /api/users/2 409
+Task Manager | Gunicorn, 2 workers, HTTPS
+GET /health 200
+POST /login 200
+POST /tasks 201
+PUT /tasks/1 200
+GET /reports/summary 200
+DELETE /tasks/1 200
+GET /tasks/1 404
+PASS — três processos iniciados e contratos de negócio conferidos.
