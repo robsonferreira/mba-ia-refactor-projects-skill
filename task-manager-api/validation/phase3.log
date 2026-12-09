@@ -1,0 +1,55 @@
+Validação da fase 3 — task-manager-api
+Python 3.13.7 | ruff 0.17.6
+Comandos a partir do diretório do projeto com um ambiente virtual Python ativo.
+
+$ python -m compileall -q -f app.py config.py database.py seed.py controllers models routes services utils tests
+Saída 0.
+$ ruff check .
+All checks passed!
+$ ruff format --check .
+33 files already formatted
+A primeira verificação de formato pediu ajustes em app.py e tests/test_http.py, aplicados com ruff format.
+
+$ python -m unittest discover -s tests -v
+test_concurrent_signup
+test_demo_migration_preserves_account_and_tasks
+test_expiration
+test_fixed_query_count
+test_legacy_schema_dates_tags_and_password
+test_notification_records_only_confirmed_delivery
+test_seed_rollback_and_preservation
+test_business_flow
+test_permissions_limits_and_relationships
+Ran 9 tests in 1.841s
+
+OK
+
+Boot: python app.py, loopback, debug desligado e SQLite temporário por cenário HTTP.
+Método, rota e status observados no servidor (22 pares).
+DELETE /categories/{id}  200, 403
+DELETE /tasks/{id}  200
+DELETE /users/{id}  200
+GET /  200
+GET /categories  200
+GET /health  200
+GET /reports/summary  200, 403
+GET /reports/user/{id}  200
+GET /tasks  200, 401
+GET /tasks/search  200, 400
+GET /tasks/stats  200
+GET /tasks/{id}  200, 401, 403, 404
+GET /users  200
+GET /users/{id}  200, 403, 404
+GET /users/{id}/tasks  200
+POST /categories  201
+POST /login  200
+POST /tasks  201, 400, 403
+POST /users  201, 400, 403, 409
+PUT /categories/{id}  200
+PUT /tasks/{id}  200, 400, 404
+PUT /users/{id}  200, 403
+
+Cadastro concorrente: 201 e 409, uma conta persistida.
+Seed: rollback integral na falha simulada; nova tentativa inseriu 3 usuários, 4 categorias e 10 tarefas.
+Migração repetida preservou registros, vínculos e tags legadas. A tarefa legada concluída contou no total e ficou fora da métrica semanal.
+SMTP simulado: falha sem entrega registrada e sucesso com registro persistido.
