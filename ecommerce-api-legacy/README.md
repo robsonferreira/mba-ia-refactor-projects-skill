@@ -1,6 +1,6 @@
 # LMS com checkout simulado
 
-Use Node.js e npm. Na pasta do projeto, instale as dependências e inicie o servidor local com credencial administrativa gerada para a sessão.
+A validação usou Node.js 20.19.1 e npm. O lint também aceita Node.js 22 a partir de 22.13 ou Node.js 24 ou posterior. Na pasta do projeto, instale as dependências e inicie o servidor local com credencial administrativa gerada para a sessão.
 
 ```bash
 npm ci
