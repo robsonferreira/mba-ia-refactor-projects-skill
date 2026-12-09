@@ -1,0 +1,41 @@
+python -m compileall -q -f app.py config.py database.py controllers views models tests
+ruff check app.py config.py database.py controllers views models tests
+All checks passed!
+ruff format --check app.py config.py database.py controllers views models tests
+23 files already formatted
+python -m unittest discover -v
+test_cancelamento_e_reset_desfazem_escritas_intermediarias (tests.test_http.Contratos.test_cancelamento_e_reset_desfazem_escritas_intermediarias) ... ok
+test_catalogo_busca_paginacao_e_entradas (tests.test_http.Contratos.test_catalogo_busca_paginacao_e_entradas) ... ok
+test_duas_compras_e_cancelamentos_concorrentes (tests.test_http.Contratos.test_duas_compras_e_cancelamentos_concorrentes) ... ok
+test_identidade_permissoes_csrf_e_reset (tests.test_http.Contratos.test_identidade_permissoes_csrf_e_reset) ... ok
+test_paginacao_de_pedidos_e_filtro_de_titular (tests.test_http.Contratos.test_paginacao_de_pedidos_e_filtro_de_titular) ... ok
+test_pedido_rollback_precos_historico_cancelamento (tests.test_http.Contratos.test_pedido_rollback_precos_historico_cancelamento) ... ok
+test_producao_reset_diagnostico_e_seed (tests.test_http.Contratos.test_producao_reset_diagnostico_e_seed) ... ok
+test_relatorio_cinco_estados (tests.test_http.Contratos.test_relatorio_cinco_estados) ... ok
+test_limites_de_desconto_por_http (tests.test_migracao.Migracao.test_limites_de_desconto_por_http) ... ok
+test_migracao_reinicio_login_historico_e_consultas (tests.test_migracao.Migracao.test_migracao_reinicio_login_historico_e_consultas) ... ok
+test_orfao_duplicata_e_rollback_da_migracao (tests.test_migracao.Migracao.test_orfao_duplicata_e_rollback_da_migracao) ... ok
+
+----------------------------------------------------------------------
+Ran 11 tests in 5.139s
+
+OK
+DELETE /produtos/<id> 200/401/403/404
+GET / 200
+GET /health 200/503
+GET /pedidos 200/401/403
+GET /pedidos/usuario/<id> 200/401/403
+GET /produtos 200
+GET /produtos/<id> 200/404
+GET /produtos/busca 200/400
+GET /relatorios/vendas 200/401/403
+GET /usuarios 200/401/403
+GET /usuarios/<id> 200/401/403/404
+POST /admin/query 410
+POST /admin/reset-db 200/401/403/404
+POST /login 200/400/401
+POST /pedidos 201/400/401/403/409
+POST /produtos 201/400/401/403/415
+POST /usuarios 201/400/409
+PUT /pedidos/<id>/status 200/400/401/403/404/409
+PUT /produtos/<id> 200/400/401/403/404/415
