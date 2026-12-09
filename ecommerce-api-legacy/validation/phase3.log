@@ -1,0 +1,45 @@
+Fase 3 — ecommerce-api-legacy
+
+rtk npm run build — saída 0 (node --check nos fontes).
+rtk npm run lint — saída 0 (ESLint em src e test).
+rtk npm test — saída 0 (7 testes, 0 falhas).
+
+Boot: npm --silent start, loopback, porta efêmera e SQLite :memory: exclusivo do processo.
+HTTP observado no boot (na ordem das requisições):
+POST /api/checkout 400
+POST /api/checkout 400
+POST /api/checkout 404
+POST /api/checkout 200
+POST /api/checkout 401
+POST /api/checkout 401
+POST /api/checkout 400
+GET /api/admin/financial-report 401
+GET /api/admin/financial-report 403
+GET /api/admin/financial-report 200
+DELETE /api/users/2 401
+DELETE /api/users/2 403
+DELETE /api/users/2 409
+GET /api/admin/financial-report 200
+
+HTTP complementar na aplicação montada com banco descartável:
+DELETE /api/users/invalid 400
+DELETE /api/users/2 204
+DELETE /api/users/2 404
+DELETE /api/users/1 409
+POST /api/checkout 500 (banco temporário fechado)
+GET /api/admin/financial-report 500 (banco temporário fechado)
+DELETE /api/users/1 500 (banco temporário fechado)
+
+Asserções aprovadas:
+ok 1 - boot real, checkout e relatório por HTTP
+ok 2 - checkout concorrente reutiliza a conta e confirma as duas matrículas
+ok 3 - recusa e falha no último insert desfazem a unidade de trabalho
+ok 4 - relatório ignora valores sem confirmação e inclui cursos vazios
+ok 5 - seed preserva os vínculos do legado e verificadores antigos exigem nova senha
+ok 6 - HTTP valida entrada, exige autorização e exclui apenas usuário sem matrícula
+ok 7 - indisponibilidade do banco chega ao HTTP como erro interno nas três rotas
+
+O teste de rollback comparou as quatro tabelas antes e depois da recusa e da falha de auditoria.
+Os dois checkouts concorrentes produziram uma conta e duas matrículas com pagamento.
+O seed conservou a conta, os cursos e o vínculo financeiro do legado em memória.
+O boot confirmou logs de checkout com identificador e status, sem cartão ou credenciais.
